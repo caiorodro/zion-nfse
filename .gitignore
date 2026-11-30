@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.log
+# certificados e chaves nunca vão para o repositório
+backend/certs/*
+!backend/certs/.gitkeep
+*.pfx
+*.p12
+*.pem
+*.key
+
+# dados reais de clientes
+scripts/clientes_*.sql

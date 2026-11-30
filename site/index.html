@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- Google tag (GTM-TCVNQGHT) · campanha Google Ads -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TCVNQGHT"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zion NFS-e · caiu na conta, a nota sai sozinha</title>
+  <meta name="description" content="Emissor de NFS-e no padrão nacional ligado ao seu banco: cobranças pela InfinitePay e pelo Cora, extrato no financeiro, emitentes ilimitados e API aberta. R$ 55,00 por mês.">
+  <meta name="theme-color" content="#232838">
+  <link rel="icon" type="image/png" href="assets/img/site/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon-192.png">
+  <meta property="og:title" content="Zion NFS-e · caiu na conta, a nota sai sozinha">
+  <meta property="og:description" content="NFS-e nacional ligada ao seu banco, com cobranças, financeiro e API aberta. R$ 55,00 por mês.">
+  <meta property="og:image" content="assets/img/site/cobranca.webp">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=2">
+  <script src="assets/js/tema.js?v=1"></script>
+  <script src="assets/js/site.js?v=1" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo-interno">
+      <a class="marca" href="./" aria-label="Zion NFS-e, início">
+        <img src="assets/img/site/logo.png" width="32" height="32" alt="">
+        <span>Zion <b>NFS-e</b></span>
+      </a>
+      <nav class="menu" aria-label="Seções">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#api">API</a>
+        <a href="#preco">Preço</a>
+        <a href="#perguntas">Perguntas</a>
+      </nav>
+      <div class="topo-acoes">
+        <button class="tema-botao" type="button" data-tema-botao></button>
+        <a class="botao botao-contorno botao-pequeno" href="https://nfse.zionpdv.net.br/">Entrar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- Abertura: a tese é a esteira Pix → nota -->
+    <section class="abertura">
+      <div class="abertura-texto">
+        <p class="sobrelinha">Emissor de NFS-e nacional + financeiro</p>
+        <h1>Caiu na conta? <span class="destaque">A nota sai sozinha.</span></h1>
+        <p class="lead">O Zion NFS-e liga o seu banco à emissão de notas de serviço. O cliente pagou a cobrança, a NFS-e é autorizada na Sefin Nacional e a conta é baixada no seu financeiro, sem você digitar nada de novo.</p>
+        <div class="cta">
+          <a class="botao botao-brasa" href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Quero%20assinar%20o%20Zion%20NFS-e%20(R%24%2055%2C00%2Fm%C3%AAs)." target="_blank" rel="noopener noreferrer">Assinar por R$ 55,00/mês</a>
+          <a class="botao botao-contorno" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <p class="nota-preco">Emitentes ilimitados · acesso pelo navegador · API aberta inclusa</p>
+      </div>
+
+      <figure class="esteira" aria-label="Exemplo: um Pix recebido no extrato vira uma NFS-e autorizada">
+        <div class="extrato">
+          <div class="painel-cabeca">
+            <span class="rotulo">Extrato Cora</span>
+            <span class="ao-vivo"><i></i>sincronizado</span>
+          </div>
+          <ol class="extrato-linhas" id="extrato-linhas" aria-hidden="true"></ol>
+        </div>
+        <div class="conduto" aria-hidden="true"><span></span></div>
+        <div class="nfse" id="nfse" aria-live="off">
+          <div class="painel-cabeca">
+            <span class="rotulo">NFS-e</span>
+            <span class="nfse-numero">nº <b id="nfse-numero">131</b></span>
+          </div>
+          <dl class="nfse-campos">
+            <div><dt>Tomador</dt><dd id="nfse-tomador">Mercado do Bairro Ltda</dd></div>
+            <div><dt>Serviço</dt><dd id="nfse-servico">Licença mensal do sistema</dd></div>
+            <div class="nfse-linha"><div><dt>Competência</dt><dd id="nfse-data">27/11/2026</dd></div>
+              <div><dt>Valor</dt><dd class="valor" id="nfse-valor">R$ 320,00</dd></div></div>
+            <div><dt>Chave de acesso</dt><dd class="chave" id="nfse-chave">3550308221234567800019500000000013126113667066860</dd></div>
+          </dl>
+          <div class="nfse-rodape">
+            <span class="nfse-origem">Sefin Nacional</span>
+            <p class="carimbo" id="carimbo">Autorizada</p>
+          </div>
+        </div>
+        <figcaption>Dados ilustrativos.</figcaption>
+      </figure>
+    </section>
+
+    <!-- Como funciona: sequência real, por isso numerada -->
+    <section class="secao como" id="como-funciona" aria-labelledby="como-titulo">
+      <p class="sobrelinha">Como funciona</p>
+      <h2 id="como-titulo">Do Pix à nota, sem redigitar nada.</h2>
+      <ol class="passos">
+        <li>
+          <h3>Conecte o banco</h3>
+          <p>Autorize o Banco Cora e informe a sua InfiniteTag. A conexão é feita uma vez, pela tela de Integrações.</p>
+          <p class="tecnico">Cora · InfinitePay</p>
+        </li>
+        <li>
+          <h3>Cobre o cliente</h3>
+          <p>Gere um link de pagamento (Pix ou cartão) ou um boleto com Pix e envie pelo WhatsApp. Marque “Emitir a NFS-e assim que o título for pago”.</p>
+          <p class="tecnico">link · boleto + Pix · WhatsApp</p>
+        </li>
+        <li>
+          <h3>O dinheiro cai</h3>
+          <p>O pagamento volta sozinho para o sistema e a conta a receber é baixada. Pix avulsos do extrato do Cora chegam prontos para emitir em lote.</p>
+          <p class="tecnico">baixa automática · extrato sincronizado</p>
+        </li>
+        <li>
+          <h3>A NFS-e é autorizada</h3>
+          <p>A nota é assinada com o certificado do emitente e autorizada na Sefin Nacional. XML e PDF ficam guardados, prontos para o cliente e o contador.</p>
+          <p class="tecnico">padrão nacional · DANFSe · XML</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Recursos -->
+    <section class="secao recursos" id="recursos" aria-labelledby="recursos-titulo">
+      <p class="sobrelinha">Recursos</p>
+      <h2 id="recursos-titulo">O que um prestador de serviço precisa, num lugar só.</h2>
+
+      <div class="recurso">
+        <div class="recurso-texto">
+          <h3>Cobranças pela InfinitePay e pelo Banco Cora</h3>
+          <p>De cada conta a receber sai um link da InfinitePay (Pix ou cartão) ou um boleto registrado do Cora com QR Code Pix. Quando o cliente paga, a conta é baixada e, se você quiser, a NFS-e é emitida na hora pelo valor pago.</p>
+          <ul class="marcadores">
+            <li>Página de pagamento com Pix copia e cola, boleto e PDF</li>
+            <li>Envio da cobrança pelo WhatsApp do seu número</li>
+          </ul>
+        </div>
+        <div class="moldura moldura-estreita"><img src="assets/img/site/cobranca.webp" width="507" height="423" loading="lazy"
+             alt="Janela Gerar cobrança: escolha entre InfinitePay (Pix ou cartão) e Cora (boleto + Pix) e a opção de emitir a NFS-e quando o título for pago"></div>
+      </div>
+
+      <div class="recurso recurso-invertido">
+        <div class="recurso-texto">
+          <h3>Quantos emitentes você precisar</h3>
+          <p>Tem mais de uma empresa? Cadastre todas. Cada emitente tem o seu certificado A1, a sua série de DPS, os seus códigos de tributação e a sua descrição padrão. Na hora de emitir, é só escolher.</p>
+          <ul class="marcadores">
+            <li>Simples Nacional, MEI ou não optante</li>
+            <li>Produção e produção restrita para testar</li>
+          </ul>
+        </div>
+        <div class="moldura"><img src="assets/img/site/emitentes.webp" width="1310" height="832" loading="lazy"
+             alt="Cadastro de emitente com dados do prestador, endereço, ambiente da NFS-e, regime do Simples Nacional e certificado digital"></div>
+      </div>
+
+      <div class="recurso">
+        <div class="recurso-texto">
+          <h3>Extrato bancário gravado no seu financeiro</h3>
+          <p>As entradas do Cora viram recebimentos e baixam as contas a receber do mesmo cliente e valor. As saídas viram contas a pagar já quitadas. Você abre o DRE do mês e os números já estão lá.</p>
+          <ul class="marcadores">
+            <li>Contas a receber e a pagar com grupos e subgrupos</li>
+            <li>DRE, contas por período e painel do mês</li>
+          </ul>
+        </div>
+        <div class="moldura razao" aria-label="Exemplo de lançamentos do extrato no financeiro">
+          <div class="razao-cabeca"><span>Data</span><span>Lançamento</span><span>Valor</span></div>
+          <ul class="razao-linhas">
+            <li><span>25/11</span><span><b>Mercado do Bairro Ltda</b><small>Recebimento Cora · NFS-e 128</small></span><span class="entra">+ 320,00</span></li>
+            <li><span>25/11</span><span><b>Energia elétrica</b><small>Pagamento Cora · Contas fixas</small></span><span class="sai">− 214,37</span></li>
+            <li><span>26/11</span><span><b>Ateliê Ponto Firme</b><small>Recebimento Cora · NFS-e 129</small></span><span class="entra">+ 180,00</span></li>
+            <li><span>26/11</span><span><b>Contabilidade</b><small>Pagamento Cora · Serviços</small></span><span class="sai">− 350,00</span></li>
+            <li><span>27/11</span><span><b>Estúdio Lumen</b><small>Link InfinitePay · NFS-e 130</small></span><span class="entra">+ 450,00</span></li>
+          </ul>
+          <p class="razao-rodape"><span>Resultado do período</span><b>+ 385,63</b></p>
+        </div>
+      </div>
+
+      <div class="recurso recurso-invertido">
+        <div class="recurso-texto">
+          <h3>Integrações numa tela só</h3>
+          <p>InfinitePay, Banco Cora e WhatsApp se conectam pelo próprio sistema, sem planilha e sem suporte técnico. A mensagem de cobrança é sua: edite o texto padrão com nome do cliente, valor, vencimento e link.</p>
+        </div>
+        <div class="moldura"><img src="assets/img/site/integracoes.webp" width="1600" height="752" loading="lazy"
+             alt="Tela de Integrações com InfinitePay, Banco Cora e WhatsApp"></div>
+      </div>
+
+      <ul class="miudos">
+        <li><strong>De qualquer lugar</strong><span>Abre no navegador do computador e do celular. Nada para instalar.</span></li>
+        <li><strong>XMLs para o contador</strong><span>Escolha o período e baixe um ZIP com os XMLs e uma planilha-resumo.</span></li>
+        <li><strong>Emissão em lote</strong><span>Marque os recebimentos do dia e emita todas as notas de uma vez.</span></li>
+        <li><strong>Painel financeiro</strong><span>Receitas e despesas por grupo, faturamento por cliente e o que vence na semana.</span></li>
+      </ul>
+    </section>
+
+    <!-- API -->
+    <section class="secao api" id="api" aria-labelledby="api-titulo">
+      <div class="api-texto">
+        <p class="sobrelinha">API aberta</p>
+        <h2 id="api-titulo">Prefere o seu sistema? Use o nosso por dentro.</h2>
+        <p class="lead">Conecte o seu ERP, PDV ou loja virtual à API do Zion NFS-e e faça tudo por lá: clientes, emitentes, contas a receber e a pagar, emissão de NFS-e individual ou em lote e exportação dos XMLs.</p>
+        <ul class="marcadores">
+          <li>Autenticação OAuth2 com permissões por recurso</li>
+          <li>Reenvio seguro: a mesma nota nunca sai duas vezes</li>
+          <li>Documentação em português, com exemplos em Python e JavaScript</li>
+        </ul>
+        <a class="botao botao-contorno" href="https://nfse.zionpdv.net.br/api/v1/docs" target="_blank" rel="noopener noreferrer">Abrir a documentação</a>
+      </div>
+      <div class="terminal" role="img" aria-label="Exemplo de chamada da API: emitir uma NFS-e de uma conta a receber">
+        <div class="terminal-cabeca"><i></i><i></i><i></i><span>emitir uma NFS-e</span></div>
+<pre><code><span class="c-cmd">curl</span> -X POST https://nfse.zionpdv.net.br/api/v1/nfse \
+  -H <span class="c-str">"Authorization: Bearer $TOKEN"</span> \
+  -H <span class="c-str">"Idempotency-Key: pedido-48213"</span> \
+  -d <span class="c-str">'{"ID_CONTA": 812}'</span>
+
+<span class="c-com"># 201 Created</span>
+{
+  <span class="c-chave">"STATUS_TEXTO"</span>: <span class="c-str">"Autorizada"</span>,
+  <span class="c-chave">"NUMERO_NFSE"</span>: <span class="c-str">"131"</span>,
+  <span class="c-chave">"VALOR_SERVICO"</span>: <span class="c-num">320.0</span>,
+  <span class="c-chave">"CHAVE_ACESSO"</span>: <span class="c-str">"35503082202967…"</span>
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- Preço -->
+    <section class="secao preco" id="preco" aria-labelledby="preco-titulo">
+      <div class="placa-preco">
+        <p class="sobrelinha">Preço</p>
+        <h2 id="preco-titulo" class="preco-valor">R$ 55,00<small>/mês</small></h2>
+        <p class="preco-sub">Um plano com tudo dentro. Sem limite de emitentes.</p>
+        <ul class="inclui">
+          <li>Emissão de NFS-e no padrão nacional, individual e em lote</li>
+          <li>Emitentes ilimitados, cada um com o seu certificado</li>
+          <li>Cobranças pela InfinitePay e pelo Banco Cora, com envio por WhatsApp</li>
+          <li>Extrato do Cora no financeiro, contas a receber e a pagar, DRE</li>
+          <li>API aberta com documentação</li>
+          <li>Acesso pelo navegador, no computador e no celular</li>
+        </ul>
+        <a class="botao botao-brasa botao-largo" href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Quero%20assinar%20o%20Zion%20NFS-e%20(R%24%2055%2C00%2Fm%C3%AAs)." target="_blank" rel="noopener noreferrer">Assinar pelo WhatsApp</a>
+        <p class="meios">A conversa abre no WhatsApp com a mensagem pronta. A gente configura o seu acesso.</p>
+      </div>
+      <div class="depois">
+        <h3>Para começar a emitir</h3>
+        <ol>
+          <li>Certificado digital A1 (e-CNPJ) de cada empresa que vai emitir.</li>
+          <li>Os dados de tributação do serviço: código nacional e alíquota. Seu contador sabe.</li>
+          <li>Conta no Banco Cora ou na InfinitePay, se quiser cobrar e conciliar pelo sistema.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Perguntas -->
+    <section class="secao perguntas" id="perguntas" aria-labelledby="perguntas-titulo">
+      <p class="sobrelinha">Perguntas</p>
+      <h2 id="perguntas-titulo">Antes de assinar</h2>
+      <details>
+        <summary>A nota sai mesmo sozinha quando o cliente paga?</summary>
+        <p>Sai, quando a cobrança é gerada pelo sistema com a opção “Emitir a NFS-e assim que o título for pago”: o emitente e a descrição são confirmados na criação da cobrança, e a nota é emitida pelo valor pago. Pix que chegam no extrato do Cora sem cobrança ficam prontos para você conferir e emitir, um a um ou em lote.</p>
+      </details>
+      <details>
+        <summary>Preciso de certificado digital?</summary>
+        <p>Sim. Cada emitente precisa do certificado A1 (e-CNPJ) da empresa. Você envia o arquivo .pfx pelo sistema e ele passa a assinar as notas daquele emitente.</p>
+      </details>
+      <details>
+        <summary>Funciona para MEI e para empresas do Simples?</summary>
+        <p>Sim. O emitente pode ser MEI, ME/EPP do Simples Nacional ou não optante. A emissão é pelo padrão nacional da NFS-e (Sefin Nacional).</p>
+      </details>
+      <details>
+        <summary>Funciona na minha cidade?</summary>
+        <p>A nota é emitida no padrão nacional. Antes de assinar, conferimos com você se o seu município já aceita a NFS-e nacional.</p>
+      </details>
+      <details>
+        <summary>Quais bancos estão integrados?</summary>
+        <p>Banco Cora: extrato automático (entradas e saídas) e cobrança por boleto com Pix. InfinitePay: links de pagamento por Pix ou cartão. A InfinitePay não oferece extrato por API, então entram no sistema os pagamentos das cobranças geradas por ele.</p>
+      </details>
+      <details>
+        <summary>Posso emitir pelo meu próprio sistema?</summary>
+        <p>Pode. A API aberta permite cadastrar clientes, lançar contas, emitir NFS-e (individual ou em lote) e baixar os XMLs a partir do seu ERP ou PDV. A documentação está em <a href="https://nfse.zionpdv.net.br/api/v1/docs" target="_blank" rel="noopener noreferrer">nfse.zionpdv.net.br/api/v1/docs</a>.</p>
+      </details>
+      <details>
+        <summary>Preciso instalar alguma coisa?</summary>
+        <p>Não. O Zion NFS-e abre no navegador do computador e do celular.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <span class="marca marca-pequena"><img src="assets/img/site/logo.png" width="22" height="22" alt=""><span>Zion <b>NFS-e</b></span></span>
+    <span>© <span data-ano>2026</span> Zion NFS-e · emissão de notas de serviço e financeiro</span>
+    <span class="contato">
+      Contato: Zion ·
+      <a href="tel:+5511999999999">+55 11 99999-9999</a> ·
+      <a href="https://wa.me/5511999999999" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    </span>
+    <a class="rodape-entrar" href="https://nfse.zionpdv.net.br/">Entrar</a>
+  </footer>
+</body>
+</html>

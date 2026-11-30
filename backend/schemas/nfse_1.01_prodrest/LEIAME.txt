@@ -1,0 +1,8 @@
+Esquemas XSD da NFS-e nacional - PRODUÇÃO RESTRITA
+Pacote oficial NFSe-ESQUEMAS_XSD-PRODREST-v1.01-20261020:
+https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/esquemas_prod_restrita_20261020.zip
+
+Usado quando o ambiente está com leiaute "novo" (ver _LAYOUT em
+integracoes/nfseNacional.py). Diferença que afeta a DPS do Zion NFS-e:
+<finNFSe>0</finNFSe> (NFS-e regular) obrigatório em infDPS, logo após tpEmit.
+Arquivos sem alteração local.

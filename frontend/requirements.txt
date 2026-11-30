@@ -1,0 +1,8 @@
+flet==0.26.0
+# servidor web do Flet (no Linux não vem como dependência indireta)
+flet-web==0.26.0
+uvicorn==0.54.0
+# flet_web 0.26 passa openapi_prefix ao FastAPI; versões mais novas removeram o argumento
+fastapi==0.141.1
+psutil==7.0.0
+requests==2.32.3

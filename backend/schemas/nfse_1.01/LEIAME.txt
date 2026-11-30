@@ -1,0 +1,6 @@
+XSDs oficiais da NFS-e Nacional, leiaute 1.01 (09/02/2026), baixados de
+https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual
+
+Ajuste local: os <xs:pattern> que vinham com "^...$" tiveram as âncoras
+removidas. Em XML Schema "^" e "$" são caracteres literais e o libxml2 (lxml)
+recusaria valores válidos; o validador da Sefin aceita.
