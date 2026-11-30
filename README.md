@@ -41,6 +41,13 @@ O login inicial é `admin`, com a senha definida em `ADMIN_SENHA_INICIAL`.
 
 📖 Fluxo completo, configuração de certificado, Cora, InfinitePay e publicação: [docs/TECNICO.md](docs/TECNICO.md).
 
+## Como foi construído
+
+Projeto desenvolvido por um Forward Deployed Engineer: requisitos levantados direto na operação dos clientes e software entregue em produção. A engenharia usa IA de forma intensiva, com **Claude / Claude Code** como par de programação em arquitetura, implementação, revisão, migrações e scripts de deploy.
+
 ## Autor
 
-**Caio Rodrigues** · [github.com/caiorodro](https://github.com/caiorodro)
+**Caio Rodrigues**, Forward Deployed Engineer · Python · IA aplicada
+
+Disponível para **projetos freelance**: sistemas sob medida, integrações fiscais (NFC-e/NFS-e), pagamentos e automação com IA.
+[GitHub](https://github.com/caiorodro) · [LinkedIn](https://www.linkedin.com/in/caio-rodrigues-300a8414/)
