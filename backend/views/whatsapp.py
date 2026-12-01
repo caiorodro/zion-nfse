@@ -100,7 +100,8 @@ class WhatsappView:
             "valor": _br(self.qBase.toFloat(k.VALOR)),
             "vencimento": venc.strftime("%d/%m/%Y"),
             "link": k.LINK_PAGAMENTO,
-            "formas": "Pix ou boleto" if cora else "Pix ou cartão",
+            "formas": ("Pix ou boleto" if cora else
+                       "Pix" if k.COBRANCA_ORIGEM == "PICPAY" else "Pix ou cartão"),
         }
         try:
             texto = self.modelo().format(**campos)

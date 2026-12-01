@@ -28,8 +28,9 @@ from config import HTTP_TIMEOUT_LONGO
 # Chaves "todos"/"todas" (e não ""): o Dropdown do Flet não seleciona opção de chave vazia.
 _SITUACOES = [("pendente", "A faturar"), ("emitida", "Com NFS-e"), ("ignorada", "Ignorados"),
               ("todos", "Todos")]
-_ORIGENS = [("todas", "Todas as origens"), ("CORA", "Cora"), ("INFINITEPAY", "InfinitePay")]
-_NOME_ORIGEM = {"CORA": "Cora", "INFINITEPAY": "InfinitePay"}
+_ORIGENS = [("todas", "Todas as origens"), ("CORA", "Cora"), ("INFINITEPAY", "InfinitePay"),
+            ("PICPAY", "PicPay")]
+_NOME_ORIGEM = {"CORA": "Cora", "INFINITEPAY": "InfinitePay", "PICPAY": "PicPay"}
 
 _PILL = {
     "PENDENTE": ("A faturar", T.ACCENT),
@@ -482,7 +483,8 @@ def build_recebimentos(page: ft.Page, state, api, ir_para) -> ft.Control:
                 ]),
                 ft.Container(ft.Column(spacing=1, controls=[
                     ft.Text(_NOME_ORIGEM.get(item.get("ORIGEM"), item.get("ORIGEM") or "—"),
-                            size=12, color=T.INFO if item.get("ORIGEM") == "INFINITEPAY" else T.INK),
+                            size=12, color=T.INFO if item.get("ORIGEM") in ("INFINITEPAY", "PICPAY")
+                            else T.INK),
                     ft.Text(item["TIPO_TRANSACAO"] or "—", size=11, color=T.MUTED),
                 ]), width=110),
                 ft.Container(
@@ -522,7 +524,7 @@ def build_recebimentos(page: ft.Page, state, api, ir_para) -> ft.Control:
                 padding=30,
                 content=ft.Text(
                     "Nenhum recebimento neste período. Use \"Baixar do Cora\" para trazer as "
-                    "entradas; pagamentos de cobranças InfinitePay entram sozinhos.",
+                    "entradas; pagamentos de cobranças InfinitePay e PicPay entram sozinhos.",
                     color=T.MUTED, size=13,
                 ),
             )

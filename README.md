@@ -1,6 +1,6 @@
 # Zion NFS-e
 
-Sistema web para **emissão de NFS-e no padrão nacional** (Sefin Nacional, leiaute 1.01), com vários emitentes, integrado aos **recebimentos bancários** (Banco Cora e InfinitePay) e a um **contas a receber/pagar**. A ideia é que o dinheiro que entra na conta vire nota fiscal com poucos cliques, ou sozinho.
+Sistema web para **emissão de NFS-e no padrão nacional** (Sefin Nacional, leiaute 1.01), com vários emitentes, integrado aos **recebimentos bancários** (Banco Cora, InfinitePay e PicPay) e a um **contas a receber/pagar**. A ideia é que o dinheiro que entra na conta vire nota fiscal com poucos cliques, ou sozinho.
 
 ## O que ele faz
 
@@ -8,6 +8,7 @@ Sistema web para **emissão de NFS-e no padrão nacional** (Sefin Nacional, leia
 - **Gera e emite NFS-e**: monta a DPS, assina com certificado A1 (XMLDSig RSA-SHA256), valida no XSD oficial e transmite. Também emite em lote e cancela (evento 101101).
 - **DANFSe em PDF** gerado localmente.
 - **Cobrança via InfinitePay**: cria o link de pagamento, recebe o webhook, confere o pagamento e pode **emitir a nota automaticamente** quando o cliente paga.
+- **Cobrança via PicPay** (API Pix): gera o Pix com validade de 24 h numa página de pagamento própria, renova o QR Code se ele expirar, confirma pelo webhook (sempre conferindo o status na API) e também pode emitir a nota sozinha.
 - **Cadastro de clientes enriquecido** pela BrasilAPI (CNPJ) e ViaCEP.
 - **API pública v1** com autenticação, idempotência e documentação, para sistemas de terceiros emitirem notas.
 - Relatórios em PDF, exportação de XML, dashboard, grupos de contas e usuários.

@@ -10,7 +10,8 @@ Cada conta pertence a um grupo de contas (obrigatório) e, se quiser, a um
 subgrupo — cadastro em "Grupos de contas".
 
 Contas de crédito podem gerar a nota de serviço (que exige confirmar emitente
-e descrição antes de emitir) e podem ser cobradas por link da InfinitePay.
+e descrição antes de emitir) e podem ser cobradas pela InfinitePay (link), pelo
+PicPay (Pix, página nossa) ou pelo Cora (boleto + Pix).
 """
 
 import calendar
@@ -32,6 +33,11 @@ _SITUACOES = [("todas", "Abertas e pagas"), ("aberta", "Abertas"), ("vencida", "
 _ORIGEM = {"MANUAL": "Manual", "NFSE": "NFS-e", "CORA": "Cora", "INFINITEPAY": "InfinitePay",
            "API": "API aberta"}
 _SEM_SUBGRUPO = "0"
+_NOME_PROV = {"INFINITEPAY": "InfinitePay (Pix ou cartão)", "CORA": "Cora (boleto + Pix)",
+              "PICPAY": "PicPay (Pix)"}
+_TITULO_COB = {"INFINITEPAY": "Cobrança InfinitePay", "CORA": "Cobrança Cora (boleto + Pix)",
+               "PICPAY": "Cobrança PicPay (Pix)"}
+_CURTO_PROV = {"INFINITEPAY": "InfinitePay", "CORA": "Cora", "PICPAY": "PicPay"}
 
 
 def _ultimo_dia(d: date) -> date:
@@ -289,6 +295,11 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
             if infinitepay_ok():
                 prov["INFINITEPAY"] = "InfinitePay (Pix ou cartão)"
             try:
+                if api.get("/picpay/status").get("configurado"):
+                    prov["PICPAY"] = _NOME_PROV["PICPAY"]
+            except ApiError:
+                pass
+            try:
                 if api.get("/cora/status").get("autorizado"):
                     prov["CORA"] = "Cora (boleto + Pix)"
             except ApiError:
@@ -305,7 +316,7 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         return ip["wa"]
 
     def cobrar(item, ao_salvar=False):
-        """Diálogo da cobrança (InfinitePay ou Cora). "Emitir a NFS-e ao
+        """Diálogo da cobrança (InfinitePay, PicPay ou Cora). "Emitir a NFS-e ao
         receber" vem desmarcado e só vale com o emitente e a descrição
         confirmados; aí a nota sai sozinha quando o cliente paga (valor pago,
         competência = data do pagamento)."""
@@ -323,8 +334,8 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         # Já configurada antes nesta cobrança: volta como estava (já confirmada).
         ja_marcado = tem_link and (item.get("EMITIR_AO_RECEBER") or 0) in (1, 2, 4)
 
-        opcoes_prov = ([(origem_atual, {"INFINITEPAY": "InfinitePay", "CORA": "Cora (boleto + Pix)"}
-                         .get(origem_atual, origem_atual))] if origem_atual else list(prov.items()))
+        opcoes_prov = ([(origem_atual, _NOME_PROV.get(origem_atual, origem_atual))]
+                       if origem_atual else list(prov.items()))
         r_prov = ft.RadioGroup(
             value=opcoes_prov[0][0],
             content=ft.Row([ft.Radio(value=k, label=v, active_color=T.PRIMARY,
@@ -379,9 +390,12 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
             bloco_nf.visible = bool(chk.value)
             c_emit.label = f"Confirmo o emitente: {nome_emit()}"
             btn_ok.disabled = bool(chk.value) and not (c_emit.value and c_desc.value)
-            aviso_prov.value = ("Boleto registrado com QR Code Pix; o cliente recebe uma página de "
-                                "pagamento. Mínimo R$ 5,00." if r_prov.value == "CORA"
-                                else "Link de pagamento da InfinitePay (Pix ou cartão).")
+            aviso_prov.value = {
+                "CORA": "Boleto registrado com QR Code Pix; o cliente recebe uma página de "
+                        "pagamento. Mínimo R$ 5,00.",
+                "PICPAY": "Pix pelo PicPay; o cliente recebe uma página de pagamento com QR Code "
+                          "e copia e cola (o código é renovado sozinho se expirar).",
+            }.get(r_prov.value, "Link de pagamento da InfinitePay (Pix ou cartão).")
             if d_emit.page:
                 page.update()
 
@@ -419,7 +433,8 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
                      "DESCRICAO_SERVICO": (d_desc.value or "").strip(),
                      "EMITENTE_CONFIRMADO": bool(c_emit.value),
                      "DESCRICAO_CONFIRMADA": bool(c_desc.value)}
-            rota = "/cora/cobranca" if r_prov.value == "CORA" else "/infinitepay/cobranca"
+            rota = {"CORA": "/cora/cobranca", "PICPAY": "/picpay/cobranca"}.get(
+                r_prov.value, "/infinitepay/cobranca")
             btn_ok.disabled = True
             page.update()
             try:
@@ -472,7 +487,9 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         page.open(dlg)
 
     def mostrar_link(item, url, webhook_ok=True, emite=None):
-        cora = item.get("COBRANCA_ORIGEM") == "CORA"
+        origem = item.get("COBRANCA_ORIGEM") or "INFINITEPAY"
+        cora = origem == "CORA"
+        consulta = origem in ("CORA", "PICPAY")   # tem "Consultar pagamento"
 
         def copiar(_):
             page.set_clipboard(url)
@@ -486,8 +503,9 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
                           size=12, color=T.MUTED)]
         if not webhook_ok:
             avisos = [ft.Text("O aviso automático de pagamento não está ativo no servidor: dê a "
-                              "baixa à mão" + (" ou use \"Consultar pagamento no Cora\"." if cora else
-                                               " quando receber."), size=12, color=T.DANGER)]
+                              "baixa à mão" + (f' ou use "Consultar pagamento no {_CURTO_PROV[origem]}".'
+                                               if consulta else " quando receber."),
+                              size=12, color=T.DANGER)]
         extras = []
         if cora and item.get("LINHA_DIGITAVEL"):
             extras = [T.section_label("Linha digitável do boleto"),
@@ -504,7 +522,7 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
                                 style=ft.ButtonStyle(color=T.MUTED))]
         dlg = ft.AlertDialog(
             modal=True, bgcolor=T.SURFACE,
-            title=T.display("Cobrança Cora (boleto + Pix)" if cora else "Cobrança InfinitePay", size=18),
+            title=T.display(_TITULO_COB.get(origem, "Cobrança"), size=18),
             content=ft.Container(width=460, content=ft.Column(tight=True, spacing=10, controls=[
                 ft.Text(f'{item.get("PESSOA") or ""} · {moeda(item["VALOR"])}', size=13, color=T.INK),
                 ft.Container(
@@ -567,16 +585,22 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         )
         page.open(dlg)
 
-    def consultar_cora(item):
+    def consultar_pagamento(item):
+        """Confere a cobrança no Cora ou no PicPay (quando o aviso não chegou)."""
+        picpay = item.get("COBRANCA_ORIGEM") == "PICPAY"
+        rota = "/picpay/cobranca" if picpay else "/cora/cobranca"
         try:
-            r = api.post(f'/cora/cobranca/{item["ID_CONTA"]}/consultar', timeout=40)
+            r = api.post(f'{rota}/{item["ID_CONTA"]}/consultar', timeout=40)
         except ApiError as ex:
             toast(page, ex.detail, erro=True)
             return
+        nome = "PicPay" if picpay else "Cora"
         if r.get("pago"):
-            toast(page, "Pago no Cora: conta baixada" +
+            toast(page, f"Pago no {nome}: conta baixada" +
                   (" e NFS-e sendo emitida." if r.get("nfse") else "."))
             carregar()
+        elif picpay:
+            toast(page, "Pix ainda não pago no PicPay.")
         else:
             situacao = {"OPEN": "em aberto", "LATE": "vencido", "CANCELLED": "cancelado",
                         "IN_PAYMENT": "em processamento"}.get(r.get("status"), r.get("status") or "?")
@@ -823,22 +847,24 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         menu = []
         if receber and item["STATUS"] == 0:
             if item.get("LINK_PAGAMENTO"):
-                cora_cob = item.get("COBRANCA_ORIGEM") == "CORA"
+                origem_cob = item.get("COBRANCA_ORIGEM") or "INFINITEPAY"
+                nome_cob = _CURTO_PROV.get(origem_cob, origem_cob)
                 menu.append(ft.PopupMenuItem(
-                    text="Ver cobrança (Cora)" if cora_cob else "Ver link InfinitePay",
+                    text="Ver link InfinitePay" if origem_cob == "INFINITEPAY"
+                    else f"Ver cobrança ({nome_cob})",
                     icon=ft.Icons.LINK,
                     on_click=lambda _, i=item: mostrar_link(i, i["LINK_PAGAMENTO"])))
                 menu.append(ft.PopupMenuItem(text="Enviar cobrança por WhatsApp",
                                              icon=ft.Icons.CHAT_OUTLINED,
                                              on_click=lambda _, i=item: enviar_whatsapp(i)))
-                if cora_cob:
-                    menu.append(ft.PopupMenuItem(text="Consultar pagamento no Cora",
+                if origem_cob in ("CORA", "PICPAY"):
+                    menu.append(ft.PopupMenuItem(text=f"Consultar pagamento no {nome_cob}",
                                                  icon=ft.Icons.SYNC,
-                                                 on_click=lambda _, i=item: consultar_cora(i)))
+                                                 on_click=lambda _, i=item: consultar_pagamento(i)))
                 menu.append(ft.PopupMenuItem(text="Opções da cobrança (NFS-e)", icon=ft.Icons.TUNE,
                                              on_click=lambda _, i=item: cobrar(i)))
             else:
-                menu.append(ft.PopupMenuItem(text="Gerar cobrança (InfinitePay ou Cora)",
+                menu.append(ft.PopupMenuItem(text="Gerar cobrança (InfinitePay, PicPay ou Cora)",
                                              icon=ft.Icons.QR_CODE_2,
                                              on_click=lambda _, i=item: cobrar(i)))
         if item["STATUS"] == 1 and item["ORIGEM"] not in ("CORA", "INFINITEPAY"):
@@ -858,7 +884,8 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         if item.get("NUMERO_NFSE"):
             sub = f'{sub}  ·  NFS-e {item["NUMERO_NFSE"]}'
         if item.get("LINK_PAGAMENTO") and item["STATUS"] == 0:
-            sub += "  ·  cobrança " + ("Cora" if item.get("COBRANCA_ORIGEM") == "CORA" else "InfinitePay")
+            sub += "  ·  cobrança " + _CURTO_PROV.get(item.get("COBRANCA_ORIGEM") or "INFINITEPAY",
+                                                      item.get("COBRANCA_ORIGEM"))
             if item.get("WHATSAPP_ENVIADO_EM"):
                 sub += f' (WhatsApp {item["WHATSAPP_ENVIADO_EM"][:5]})'
         auto = item.get("EMITIR_AO_RECEBER") or 0

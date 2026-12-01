@@ -10,6 +10,7 @@
     { quem: "Ateliê Ponto Firme", como: "Pix · boleto Cora", valor: 180, servico: "Manutenção de site" },
     { quem: "Estúdio Lumen", como: "Cartão · link InfinitePay", valor: 450, servico: "Consultoria em marketing" },
     { quem: "Clínica Sorriso Leve", como: "Pix recebido · Cora", valor: 260, servico: "Suporte técnico mensal" },
+    { quem: "Escola de Idiomas Vértice", como: "Pix · PicPay", valor: 380, servico: "Hospedagem e suporte" },
     { quem: "Padaria Trigo Bom", como: "Pix · boleto Cora", valor: 95, servico: "Instalação de PDV" },
     { quem: "Oficina Duas Rodas", como: "Pix · link InfinitePay", valor: 210, servico: "Treinamento de equipe" },
   ];

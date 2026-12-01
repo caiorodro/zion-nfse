@@ -60,7 +60,8 @@ class Config:
     def cora_base_url(cls) -> str:
         stage = cls.CORA_AMBIENTE == "stage"
         if cls.cora_parceria():
-            return "https://api.stage.cora.com.br" if stage else "https://api.cora.com.br"
+            # Endereço dedicado a parceiros desde 04/12/2026 (antes api[.stage].cora.com.br).
+            return "https://partners.stage.cora.com.br" if stage else "https://partners.cora.com.br"
         if stage:
             return "https://matls-clients.api.stage.cora.com.br"
         return "https://matls-clients.api.cora.com.br"

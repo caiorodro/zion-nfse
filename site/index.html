@@ -11,7 +11,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zion NFS-e · caiu na conta, a nota sai sozinha</title>
-  <meta name="description" content="Emissor de NFS-e no padrão nacional ligado ao seu banco: cobranças pela InfinitePay e pelo Cora, extrato no financeiro, emitentes ilimitados e API aberta. R$ 55,00 por mês.">
+  <meta name="description" content="Emissor de NFS-e no padrão nacional ligado ao seu banco: cobranças pela InfinitePay, pelo PicPay e pelo Cora, extrato no financeiro, emitentes ilimitados e API aberta. R$ 55,00 por mês.">
   <meta name="theme-color" content="#232838">
   <link rel="icon" type="image/png" href="assets/img/site/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon-192.png">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/css/site.css?v=2">
   <script src="assets/js/tema.js?v=1"></script>
-  <script src="assets/js/site.js?v=1" defer></script>
+  <script src="assets/js/site.js?v=2" defer></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -100,12 +100,12 @@
       <ol class="passos">
         <li>
           <h3>Conecte o banco</h3>
-          <p>Autorize o Banco Cora e informe a sua InfiniteTag. A conexão é feita uma vez, pela tela de Integrações.</p>
-          <p class="tecnico">Cora · InfinitePay</p>
+          <p>Autorize o Banco Cora, informe a sua InfiniteTag ou as credenciais do PicPay Empresas. A conexão é feita uma vez, pela tela de Integrações.</p>
+          <p class="tecnico">Cora · InfinitePay · PicPay</p>
         </li>
         <li>
           <h3>Cobre o cliente</h3>
-          <p>Gere um link de pagamento (Pix ou cartão) ou um boleto com Pix e envie pelo WhatsApp. Marque “Emitir a NFS-e assim que o título for pago”.</p>
+          <p>Gere um link de pagamento (Pix ou cartão), um Pix pelo PicPay ou um boleto com Pix e envie pelo WhatsApp. Marque “Emitir a NFS-e assim que o título for pago”.</p>
           <p class="tecnico">link · boleto + Pix · WhatsApp</p>
         </li>
         <li>
@@ -128,10 +128,11 @@
 
       <div class="recurso">
         <div class="recurso-texto">
-          <h3>Cobranças pela InfinitePay e pelo Banco Cora</h3>
-          <p>De cada conta a receber sai um link da InfinitePay (Pix ou cartão) ou um boleto registrado do Cora com QR Code Pix. Quando o cliente paga, a conta é baixada e, se você quiser, a NFS-e é emitida na hora pelo valor pago.</p>
+          <h3>Cobranças pela InfinitePay, pelo PicPay e pelo Banco Cora</h3>
+          <p>De cada conta a receber sai um link da InfinitePay (Pix ou cartão), um Pix do PicPay ou um boleto registrado do Cora com QR Code Pix. Quando o cliente paga, a conta é baixada e, se você quiser, a NFS-e é emitida na hora pelo valor pago.</p>
           <ul class="marcadores">
             <li>Página de pagamento com Pix copia e cola, boleto e PDF</li>
+            <li>Pix do PicPay renovado sozinho se o código expirar</li>
             <li>Envio da cobrança pelo WhatsApp do seu número</li>
           </ul>
         </div>
@@ -177,7 +178,7 @@
       <div class="recurso recurso-invertido">
         <div class="recurso-texto">
           <h3>Integrações numa tela só</h3>
-          <p>InfinitePay, Banco Cora e WhatsApp se conectam pelo próprio sistema, sem planilha e sem suporte técnico. A mensagem de cobrança é sua: edite o texto padrão com nome do cliente, valor, vencimento e link.</p>
+          <p>InfinitePay, PicPay, Banco Cora e WhatsApp se conectam pelo próprio sistema, sem planilha e sem suporte técnico. A mensagem de cobrança é sua: edite o texto padrão com nome do cliente, valor, vencimento e link.</p>
         </div>
         <div class="moldura"><img src="assets/img/site/integracoes.webp" width="1600" height="752" loading="lazy"
              alt="Tela de Integrações com InfinitePay, Banco Cora e WhatsApp"></div>
@@ -230,7 +231,7 @@
         <ul class="inclui">
           <li>Emissão de NFS-e no padrão nacional, individual e em lote</li>
           <li>Emitentes ilimitados, cada um com o seu certificado</li>
-          <li>Cobranças pela InfinitePay e pelo Banco Cora, com envio por WhatsApp</li>
+          <li>Cobranças pela InfinitePay, pelo PicPay e pelo Banco Cora, com envio por WhatsApp</li>
           <li>Extrato do Cora no financeiro, contas a receber e a pagar, DRE</li>
           <li>API aberta com documentação</li>
           <li>Acesso pelo navegador, no computador e no celular</li>
@@ -243,7 +244,7 @@
         <ol>
           <li>Certificado digital A1 (e-CNPJ) de cada empresa que vai emitir.</li>
           <li>Os dados de tributação do serviço: código nacional e alíquota. Seu contador sabe.</li>
-          <li>Conta no Banco Cora ou na InfinitePay, se quiser cobrar e conciliar pelo sistema.</li>
+          <li>Conta no Banco Cora, na InfinitePay ou no PicPay Empresas, se quiser cobrar e conciliar pelo sistema.</li>
         </ol>
       </div>
     </section>
@@ -270,7 +271,7 @@
       </details>
       <details>
         <summary>Quais bancos estão integrados?</summary>
-        <p>Banco Cora: extrato automático (entradas e saídas) e cobrança por boleto com Pix. InfinitePay: links de pagamento por Pix ou cartão. A InfinitePay não oferece extrato por API, então entram no sistema os pagamentos das cobranças geradas por ele.</p>
+        <p>Banco Cora: extrato automático (entradas e saídas) e cobrança por boleto com Pix. InfinitePay: links de pagamento por Pix ou cartão. PicPay Empresas: cobrança por Pix, com página de pagamento própria. A InfinitePay e o PicPay não oferecem extrato por API, então entram no sistema os pagamentos das cobranças geradas por ele.</p>
       </details>
       <details>
         <summary>Posso emitir pelo meu próprio sistema?</summary>

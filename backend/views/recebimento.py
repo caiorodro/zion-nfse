@@ -30,7 +30,7 @@ from views.cliente import ClienteView
 from views.conta import ContaView
 
 _SITUACOES = {"", "pendente", "emitida", "ignorada"}
-_ORIGENS = {"", "CORA", "INFINITEPAY"}
+_ORIGENS = {"", "CORA", "INFINITEPAY", "PICPAY"}
 
 
 def _data_cora(valor: str) -> datetime:

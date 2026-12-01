@@ -13,7 +13,9 @@ Parceria Cora (OAuth) — CORA_CLIENT_ID "app-..." + CORA_CLIENT_SECRET
      authorization_code -> access_token (24 h) + refresh_token (sem prazo; a
      sessão cai após 60 dias sem uso). Cada refresh devolve um refresh_token
      novo, que é o que fica guardado (tb_config).
-  base: api.stage.cora.com.br (testes) / api.cora.com.br (produção)
+  base: partners.stage.cora.com.br (testes) / partners.cora.com.br (produção)
+  (até 04/12/2026 era api[.stage].cora.com.br). A Cora só aceita chamadas
+  dos IPs de origem cadastrados no Cora Web (Parceria Cora > Indicar IP).
 
 Extrato (os dois): GET {base}/bank-statement/statement?start&end&type=CREDIT|DEBIT&
 page&perPage — valores em CENTAVOS; entry.transaction.counterParty {name, identity}.

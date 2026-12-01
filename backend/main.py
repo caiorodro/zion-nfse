@@ -22,6 +22,7 @@ from routes.routeGrupoConta import router as router_grupo_conta
 from routes.routeInfinitePay import router as router_infinitepay
 from routes.routeNfse import router as router_nfse
 from routes.routeNfse import router_pub as router_nfse_pub
+from routes.routePicPay import router as router_picpay
 from routes.routeRecebimento import router as router_recebimento
 from routes.routeRelatorio import router as router_relatorio
 from routes.routeRelatorio import router_pub as router_relatorio_pub
@@ -40,7 +41,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Zion NFS-e Service",
     description="Back-end de emissão de NFS-e (padrão nacional), contas a receber/pagar e "
-                "conciliação bancária (Cora e InfinitePay).",
+                "conciliação bancária (Cora, InfinitePay e PicPay).",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -70,6 +71,7 @@ app.include_router(router_usuario)
 app.include_router(router_cora)
 app.include_router(router_pagar)
 app.include_router(router_infinitepay)
+app.include_router(router_picpay)
 app.include_router(router_whatsapp)
 app.include_router(router_api_cliente)
 

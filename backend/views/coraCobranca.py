@@ -57,7 +57,9 @@ class CoraCobrancaView:
         if k.TIPO != RECEBER or k.STATUS != ABERTA:
             _erro("Só contas a receber abertas podem ser cobradas.", status.HTTP_409_CONFLICT)
         if k.COBRANCA_ID and k.COBRANCA_ORIGEM != ORIGEM:
-            _erro("Esta conta já tem cobrança pela InfinitePay.", status.HTTP_409_CONFLICT)
+            _erro("Esta conta já tem cobrança " +
+                  ("pelo PicPay." if k.COBRANCA_ORIGEM == "PICPAY" else "pela InfinitePay."),
+                  status.HTTP_409_CONFLICT)
         if op is not None:
             self._contas.gravar_campos(id_conta, opcoes_emissao(k, op), agora())
         if k.COBRANCA_ID:

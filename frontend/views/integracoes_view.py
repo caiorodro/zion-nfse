@@ -1,5 +1,5 @@
-"""Integrações bancárias: InfinitePay (cobrança por link + webhook), Cora
-(extrato) e a situação do Open Finance.
+"""Integrações bancárias: InfinitePay (cobrança por link + webhook), PicPay
+(cobrança Pix + aviso), Cora (extrato) e a situação do Open Finance.
 
 InfinitePay: a API pública só cria links de pagamento e confere pagamentos;
 não há extrato. Então os recebimentos que chegam daqui são os das cobranças
@@ -10,7 +10,7 @@ import flet as ft
 
 import theme as T
 from api import ApiError
-from components.ui import ghost_button, primary_button, text_field, toast
+from components.ui import dropdown, ghost_button, primary_button, text_field, toast
 
 
 def build_integracoes(page: ft.Page, state, api) -> ft.Control:
@@ -86,6 +86,103 @@ def build_integracoes(page: ft.Page, state, api) -> ft.Control:
         T.section_label("Retorno dos pagamentos (webhook)"),
         ip_webhook,
         ip_webhook_aviso,
+    ]))
+
+    # ---------------------------------------------------------------- PicPay
+    pp_icone = ft.Icon(ft.Icons.LINK_OFF, color=T.MUTED, size=22)
+    pp_status = ft.Text("Verificando…", size=13, color=T.MUTED)
+    pp_ambiente = dropdown("Ambiente", [("producao", "Produção"), ("staging", "Testes (staging)")],
+                           value="producao", width=200)
+    pp_client_id = text_field("client_id", width=320, mono=True)
+    pp_secret = text_field("client_secret", width=320, password=True,
+                           hint="deixe em branco para manter")
+    pp_auth = text_field("Token do aviso de pagamento (opcional)", width=320, password=True,
+                         hint="o painel mostra ao salvar a URL; em branco mantém")
+    pp_remover_auth = ft.Checkbox(label="Remover o token do aviso guardado", value=False,
+                                  active_color=T.PRIMARY, check_color=T.ON_PRIMARY,
+                                  label_style=ft.TextStyle(color=T.MUTED, size=12), visible=False)
+    pp_webhook = ft.Text("", size=12, color=T.INK, font_family=T.MONO, selectable=True)
+    pp_webhook_aviso = ft.Text("", size=12, color=T.MUTED)
+
+    def status_pp():
+        try:
+            st = api.get("/picpay/status")
+        except ApiError as ex:
+            pp_status.value = ex.detail
+            page.update()
+            return
+        pp_client_id.value = st.get("client_id") or ""
+        pp_ambiente.value = st.get("ambiente") or "producao"
+        pp_remover_auth.visible = bool(st.get("tem_webhook_auth"))
+        pp_remover_auth.value = False
+        amb = " · ambiente de testes (staging)" if st.get("ambiente") == "staging" else ""
+        if not st["configurado"]:
+            pp_icone.name, pp_icone.color = ft.Icons.LINK_OFF, T.MUTED
+            pp_status.value = "Não configurado."
+        elif st["webhook_ok"]:
+            pp_icone.name, pp_icone.color = ft.Icons.LINK, T.OK
+            pp_status.value = ("Configurado" + amb +
+                               (" · aviso protegido por token" if st.get("tem_webhook_auth") else "")
+                               + ".")
+        else:
+            pp_icone.name, pp_icone.color = ft.Icons.LINK, T.ACCENT
+            pp_status.value = ("Configurado, mas os pagamentos não voltam sozinhos (falta "
+                               "API_PUBLIC_URL no servidor)" + amb + ".")
+        if st.get("webhook_url"):
+            pp_webhook.value = st["webhook_url"]
+            pp_webhook_aviso.value = (
+                "Cadastre este endereço no Painel PicPay Empresas › Ajustes › Meu checkout › URL de "
+                "notificação. O painel mostra um token: cole-o acima em \"Token do aviso\". Sem o "
+                "aviso, use \"Consultar pagamento no PicPay\" na conta (a página de pagamento "
+                "também confere sozinha quando o cliente a abre).")
+        else:
+            pp_webhook.value = ""
+            pp_webhook_aviso.value = ("Defina API_PUBLIC_URL no .env do servidor (ex.: "
+                                      "https://seu-dominio/api) para os pagamentos voltarem sozinhos.")
+        page.update()
+
+    def salvar_pp(_=None):
+        corpo = {"CLIENT_ID": pp_client_id.value or "",
+                 "CLIENT_SECRET": (pp_secret.value or "").strip() or None,
+                 "AMBIENTE": pp_ambiente.value or "producao",
+                 "WEBHOOK_AUTH": "" if pp_remover_auth.value else ((pp_auth.value or "").strip() or None)}
+        try:
+            api.post("/picpay/config", json=corpo)
+        except ApiError as ex:
+            toast(page, ex.detail, erro=True)
+            return
+        pp_secret.value = pp_auth.value = ""
+        toast(page, "PicPay salvo.")
+        status_pp()
+
+    def testar_pp(_=None):
+        try:
+            api.post("/picpay/testar", timeout=40)
+        except ApiError as ex:
+            toast(page, ex.detail, erro=True)
+            return
+        toast(page, "Credenciais do PicPay aceitas.")
+
+    cartao_pp = T.card(ft.Column(spacing=12, controls=[
+        ft.Row(spacing=10, controls=[pp_icone, T.display("PicPay", size=17)]),
+        pp_status,
+        ft.Text("Cobre clientes por Pix a partir de Contas a receber. O cliente recebe o link da "
+                "página de pagamento (QR Code e copia e cola; se o código expirar, a página gera "
+                "outro). Quando o cliente paga, o pagamento é conferido no PicPay, entra em "
+                "Recebimentos e a conta é baixada. Credenciais: Painel PicPay Empresas › "
+                "Integrações › Gerar token. A API do PicPay não oferece extrato: Pix recebidos fora "
+                "dessas cobranças não chegam.", size=12, color=T.MUTED),
+        ft.Row([pp_ambiente, pp_client_id], spacing=12, wrap=True),
+        ft.Row([pp_secret, pp_auth], spacing=12, wrap=True),
+        pp_remover_auth,
+        ft.Row([primary_button("Salvar", salvar_pp, icon=ft.Icons.SAVE_OUTLINED),
+                ghost_button("Testar credenciais", testar_pp, icon=ft.Icons.VPN_KEY_OUTLINED),
+                ghost_button("Verificar", lambda _: status_pp(), icon=ft.Icons.REFRESH)],
+               spacing=8, wrap=True),
+        ft.Divider(height=1, color=T.LINE),
+        T.section_label("Retorno dos pagamentos (URL de notificação)"),
+        pp_webhook,
+        pp_webhook_aviso,
     ]))
 
     # ------------------------------------------------------------------ Cora
@@ -208,7 +305,7 @@ def build_integracoes(page: ft.Page, state, api) -> ft.Control:
     cartao_wa = T.card(ft.Column(spacing=12, controls=[
         ft.Row(spacing=10, controls=[wa_icone, T.display("WhatsApp", size=17)]),
         wa_status,
-        ft.Text("Envia as cobranças (link InfinitePay ou página de pagamento do Cora) para o "
+        ft.Text("Envia as cobranças (link InfinitePay ou página de pagamento do Cora/PicPay) para o "
                 "WhatsApp do cliente, a partir do número conectado aqui.", size=12, color=T.MUTED),
         ft.Row([wa_btn_conectar,
                 ghost_button("Verificar", lambda _: status_wa(), icon=ft.Icons.REFRESH),
@@ -235,7 +332,8 @@ def build_integracoes(page: ft.Page, state, api) -> ft.Control:
     ]))
 
     status_ip()
+    page.run_thread(status_pp)
     page.run_thread(status_cora)
     page.run_thread(status_wa)
     return ft.Column(expand=True, spacing=12, scroll=ft.ScrollMode.AUTO,
-                     controls=[cartao_ip, cartao_cora, cartao_wa, cartao_of])
+                     controls=[cartao_ip, cartao_pp, cartao_cora, cartao_wa, cartao_of])

@@ -91,7 +91,17 @@ router_pagar = APIRouter(tags=["pagamento"])
 
 
 @router_pagar.get("/pagar/{token}", include_in_schema=False, response_class=HTMLResponse)
-def pagar(token: str) -> HTMLResponse:
+def pagar(token: str, tarefas: BackgroundTasks) -> HTMLResponse:
+    from infra.repositories.contaRepository import ContaRepository
+
+    k = ContaRepository().por_token_pagamento(token) if token else None
+    if k is not None and k.COBRANCA_ORIGEM == "PICPAY":
+        # PicPay: a página confere a cobrança e renova o QR se ele expirou.
+        from views.picpay import PicPayView
+
+        html, id_conta = PicPayView().pagina(k)
+        _agendar_nfse({"emitir_conta": id_conta}, tarefas)
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
     return HTMLResponse(CoraCobrancaView().pagina(token))
 
 
