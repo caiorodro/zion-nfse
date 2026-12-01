@@ -31,6 +31,9 @@ _INICIAL = "/painel"
 
 def main(page: ft.Page):
     page.title = "Zion NFS-e"
+    # Calendário (DatePicker) e demais textos do Flutter em português.
+    page.locale_configuration = ft.LocaleConfiguration(
+        supported_locales=[ft.Locale("pt", "BR")], current_locale=ft.Locale("pt", "BR"))
     T.aplicar(page)
 
     state = AppState()

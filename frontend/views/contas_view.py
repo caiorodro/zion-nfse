@@ -21,7 +21,7 @@ import flet as ft
 import theme as T
 from api import ApiError
 from components.ui import (
-    br_para_iso, confirmar, data_br, doc_fmt, dropdown, ghost_button, iso_para_br, moeda, num,
+    br_para_iso, confirmar, data_br, date_field, doc_fmt, dropdown, ghost_button, iso_para_br, moeda, num,
     primary_button, text_field, toast,
 )
 
@@ -82,8 +82,9 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
 
     # ------------------------------------------------------------- filtros
     f_tipo = dropdown("Tipo", _TIPOS, value=tela["tipo"], width=200)
-    f_ini = text_field("Vencimento de", value=data_br(hoje.replace(day=1)), width=150, mono=True)
-    f_fim = text_field("até", value=data_br(fim_padrao), width=150, mono=True)
+    f_ini = date_field(page, "Vencimento de", value=data_br(hoje.replace(day=1)),
+                       on_pick=lambda _: carregar())
+    f_fim = date_field(page, "até", value=data_br(fim_padrao), on_pick=lambda _: carregar())
     f_sit = dropdown("Situação", _SITUACOES, value="todas", width=180, on_change=lambda _: carregar())
     f_grupo = dropdown("Grupo", [], value="0", width=220, on_change=lambda _: carregar())
     f_texto = text_field("Buscar (descrição, pessoa, grupo)", width=260)
@@ -149,7 +150,7 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
             return None
 
     def baixar(item):
-        data_pg = text_field("Data do pagamento", value=data_br(hoje), width=180, mono=True)
+        data_pg = date_field(page, "Data do pagamento", value=data_br(hoje), width=180)
         valor_pg = text_field("Valor pago", value=f'{item["VALOR"]:.2f}'.replace(".", ","),
                               width=180, mono=True)
 
@@ -210,7 +211,7 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         if not itens:
             return
         total = sum(float(i["VALOR"] or 0) for i in itens)
-        data_pg = text_field("Data do pagamento", value=data_br(hoje), width=180, mono=True)
+        data_pg = date_field(page, "Data do pagamento", value=data_br(hoje), width=180)
         verbo = "recebimento" if credito() else "pagamento"
 
         def faz(_=None):
@@ -599,8 +600,8 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
                                max_length=255)
         grupo = dropdown("Grupo de contas *", [], width=250)
         subgrupo = dropdown("Subgrupo (opcional)", [], width=250)
-        venc = text_field("Vencimento *", value=iso_para_br(item.get("DATA_VENCIMENTO")) or data_br(hoje),
-                          width=150, mono=True)
+        venc = date_field(page, "Vencimento *",
+                          value=iso_para_br(item.get("DATA_VENCIMENTO")) or data_br(hoje))
         valor = text_field("Valor *", value=(f'{item["VALOR"]:.2f}'.replace(".", ",")
                                              if item.get("VALOR") else ""), width=150, mono=True)
         emit = dropdown("Emitente", [("0", "—")] + [(e["ID_EMITENTE"], e["NOME_FANTASIA"] or e["RAZAO_SOCIAL"])
@@ -692,6 +693,20 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
         for c in (busca_cli, cliente, pessoa, doc, descricao, grupo, venc, valor, emit, obs):
             c.disabled = not editavel
 
+        def limpar():
+            """Zera o formulário (mantém o tipo) para lançar a próxima conta."""
+            for c in (busca_cli, pessoa, doc, descricao, valor, obs):
+                c.value = ""
+            venc.value = data_br(hoje)
+            emit.value = "0"
+            cliente.value = grupo.value = None
+            subgrupo.value = _SEM_SUBGRUPO
+            erro.visible = False
+            carregar_clientes("")
+            opcoes_grupo()
+            page.update()
+            (busca_cli if d_tipo.value == "R" else pessoa).focus()
+
         def salvar(_=None):
             iso = br_para_iso(venc.value)
             if not iso:
@@ -719,7 +734,10 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
                 erro.value, erro.visible = ex.detail, True
                 page.update()
                 return
-            page.close(dlg)
+            if item:
+                page.close(dlg)     # edição: fecha
+            else:
+                limpar()            # lançamento novo: continua aberto para o próximo
             toast(page, "Conta salva.")
             if d_tipo.value != tela["tipo"]:
                 # Lançou do outro tipo: a tela passa a mostrar esse tipo.
@@ -745,7 +763,8 @@ def build_contas(page: ft.Page, state, api, ir_para) -> ft.Control:
                                   size=12, color=T.MUTED))
         linhas.append(erro)
 
-        acoes = [ft.TextButton("Fechar" if not editavel else "Cancelar",
+        # Conta nova fica aberta após salvar, então o botão é "Fechar".
+        acoes = [ft.TextButton("Cancelar" if item and editavel else "Fechar",
                                on_click=lambda _: page.close(dlg), style=ft.ButtonStyle(color=T.MUTED))]
         if editavel:
             acoes.append(primary_button("Salvar", salvar, icon=ft.Icons.SAVE_OUTLINED))

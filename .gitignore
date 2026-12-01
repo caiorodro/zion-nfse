@@ -13,3 +13,6 @@ backend/certs/*
 
 # dados reais de clientes
 scripts/clientes_*.sql
+
+# capturas originais (dados de clientes e tokens); publicar só as tratadas em site/assets/img/site/
+site/assets/img/*.png

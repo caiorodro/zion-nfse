@@ -103,6 +103,47 @@ def text_field(
     )
 
 
+def date_field(
+    page: ft.Page,
+    label: str,
+    value: str = "",
+    width: Optional[int] = 160,
+    on_pick: Optional[Callable] = None,
+) -> ft.TextField:
+    """Campo de data dd/mm/aaaa: dá para digitar ou escolher no calendário
+    (ícone à direita). on_pick(campo) roda depois de escolher no calendário."""
+    campo = text_field(label, value=value, width=width, mono=True)
+    picker = {"dp": None}
+
+    def escolheu(e):
+        if e.control.value:
+            campo.value = data_br(e.control.value)
+            campo.update()
+            if on_pick:
+                on_pick(campo)
+
+    def abrir(_):
+        iso = br_para_iso(campo.value)
+        atual = datetime.fromisoformat(iso) if iso else datetime.now()
+        if picker["dp"] is None:
+            picker["dp"] = ft.DatePicker(
+                first_date=datetime(2000, 1, 1), last_date=datetime(2100, 12, 31),
+                help_text=label, cancel_text="Cancelar", confirm_text="OK",
+                field_label_text="Data (dd/mm/aaaa)", error_format_text="Data inválida",
+                on_change=escolheu,
+            )
+        picker["dp"].value = atual
+        picker["dp"].current_date = datetime.now()
+        page.open(picker["dp"])
+
+    campo.suffix_icon = ft.IconButton(
+        ft.Icons.CALENDAR_MONTH_OUTLINED, icon_color=T.MUTED, icon_size=18,
+        tooltip="Escolher no calendário", on_click=abrir,
+        style=ft.ButtonStyle(padding=0), width=32, height=32,
+    )
+    return campo
+
+
 def dropdown(
     label: str,
     options: Iterable[tuple],
